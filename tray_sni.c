@@ -134,23 +134,6 @@ static char *sni_owner_comm(GDBusConnection *bus, const char *dest) {
 
 static void sni_refresh_meta(GDBusConnection *bus, SniItem *it);
 
-static gboolean on_sni_query_tooltip(GtkWidget *w, gint x, gint y,
-                                     gboolean kb, GtkTooltip *tip,
-                                     gpointer user_data) {
-    (void)x;
-    (void)y;
-    (void)kb;
-    SniItem *it = (SniItem *)user_data;
-    (void)w;
-    if (!it->title || !*it->title) {
-        return FALSE;
-    }
-    gtk_tooltip_set_text(tip, it->title);
-    GtkAllocation alloc;
-    gtk_widget_get_allocation(w, &alloc);
-    gtk_tooltip_set_tip_area(tip, &alloc);
-    return TRUE;
-}
 
 
 static void on_sni_item_signal(GDBusConnection *bus, const char *sender,
