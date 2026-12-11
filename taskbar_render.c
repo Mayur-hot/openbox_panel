@@ -187,7 +187,11 @@ void tb_update_active(Taskbar *tb) {
             Window w = (Window)GPOINTER_TO_SIZE(g_object_get_data(G_OBJECT(btn), "xid"));
             is_act = (w == active);
         }
-        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(btn), is_act);
+        if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(btn)) != is_act) {
+            g_signal_handlers_block_by_func(btn, G_CALLBACK(on_task_clicked), tb);
+            gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(btn), is_act);
+            g_signal_handlers_unblock_by_func(btn, G_CALLBACK(on_task_clicked), tb);
+        }
     }
     g_list_free(ch);
 }

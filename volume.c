@@ -83,8 +83,10 @@ static void write_volume(const VolumeCtrl *vc, int pct) {
 
 static void write_mute_toggle(const VolumeCtrl *vc) {
     const char *cmd = vc->use_pactl
-        ? "pactl set-sink-mute @DEFAULT_SINK@ toggle"
-        : "amixer -q set Master toggle";
+        ? (vc->muted ? "pactl set-sink-mute @DEFAULT_SINK@ 1"
+                     : "pactl set-sink-mute @DEFAULT_SINK@ 0")
+        : (vc->muted ? "amixer -q set Master mute"
+                     : "amixer -q set Master unmute");
     g_spawn_command_line_async(cmd, NULL);
 }
 

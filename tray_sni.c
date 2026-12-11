@@ -141,12 +141,7 @@ static gboolean on_sni_query_tooltip(GtkWidget *w, gint x, gint y,
     (void)y;
     (void)kb;
     SniItem *it = (SniItem *)user_data;
-    if (!it->title || !*it->title || it->title[0] == ':') {
-        GDBusConnection *bus = g_object_get_data(G_OBJECT(w), "sni-bus");
-        if (bus) {
-            sni_refresh_meta(bus, it);
-        }
-    }
+    (void)w;
     if (!it->title || !*it->title) {
         return FALSE;
     }
@@ -169,15 +164,12 @@ static void on_sni_item_signal(GDBusConnection *bus, const char *sender,
     SniItem *it = (SniItem *)user_data;
     if (g_strcmp0(sig, "NewIcon") == 0 || g_strcmp0(sig, "NewToolTip") == 0) {
         sni_refresh_meta(bus, it);
-    } else if (FALSE) {
-        /* handled by sni_refresh_meta above */
     } else if (g_strcmp0(sig, "NewTitle") == 0) {
         char *title = sni_get_str(bus, it->bus_name, it->obj_path, "Title");
         if (title && *title) {
             g_free(it->title);
             it->title = title;
-            gtk_widget_set_has_tooltip(it->btn, TRUE);
-    g_signal_connect(it->btn, "query-tooltip", G_CALLBACK(on_sni_query_tooltip), it);
+            gtk_widget_set_tooltip_text(it->btn, it->title);
         } else {
             g_free(title);
         }
