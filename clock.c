@@ -121,6 +121,9 @@ static void on_change_dt(GtkButton *btn, gpointer user_data) {
 }
 
 static void on_clock_clicked(GtkButton *btn, gpointer user_data) {
+    if (g_get_monotonic_time() - ck_last_hide_us < 180000) {
+        return;
+    }
     PanelClock *ck = (PanelClock *)user_data;
     if (gtk_widget_get_visible(ck->popup)) {
         gtk_widget_hide(ck->popup);
@@ -167,10 +170,13 @@ static gboolean on_key_press(GtkWidget *w, GdkEventKey *e, gpointer d) {
     return GDK_EVENT_PROPAGATE;
 }
 
+static gint64 ck_last_hide_us = 0;
+
 static gboolean on_clock_focus_out(GtkWidget *w, GdkEventFocus *e, gpointer d) {
     (void)e;
     (void)d;
     if (gtk_widget_get_visible(w) && !gtk_window_is_active(GTK_WINDOW(w))) {
+        ck_last_hide_us = g_get_monotonic_time();
         gtk_widget_hide(w);
     }
     return GDK_EVENT_PROPAGATE;

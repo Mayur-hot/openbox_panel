@@ -131,9 +131,11 @@ static void sync_panel_geometry(GtkWidget *win, PanelState *state) {
     gtk_widget_get_preferred_size(win, NULL, &nat);
     int h = nat.height > state->height ? nat.height : state->height;
     gtk_widget_set_size_request(win, state->geom.width, h);
-    gtk_window_resize(GTK_WINDOW(win), state->geom.width, h);
-    gtk_window_move(GTK_WINDOW(win), state->geom.x, panel_target_y(state));
-    set_strut_enabled(win, state, TRUE);
+    PanelState eff = *state;
+    eff.height = h;
+    gtk_window_resize(GTK_WINDOW(win), eff.geom.width, h);
+    gtk_window_move(GTK_WINDOW(win), eff.geom.x, panel_target_y(&eff));
+    set_strut_enabled(win, &eff, TRUE);
 }
 
 void panel_set_edge(GtkWidget *win, PanelState *state, gboolean bottom) {

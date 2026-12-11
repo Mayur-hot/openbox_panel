@@ -1,8 +1,5 @@
 #include "panel.h"
 
-static gboolean tb_syncing = FALSE;
-
-
 typedef struct {
     gboolean group;
     gboolean hide_names;
@@ -85,15 +82,11 @@ static void on_center(GtkComboBox *c, gpointer d) {
 
 void taskbar_cfg_add_settings(GtkWidget *area) {
     GtkWidget *g_cb = gtk_check_button_new_with_label("Group windows by app");
-    tb_syncing = TRUE;
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(g_cb), g_tcfg.group);
-    tb_syncing = FALSE;
     g_signal_connect(g_cb, "toggled", G_CALLBACK(on_group), NULL);
 
     GtkWidget *h_cb = gtk_check_button_new_with_label("Hide window names");
-    tb_syncing = TRUE;
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(h_cb), g_tcfg.hide_names);
-    tb_syncing = FALSE;
     g_signal_connect(h_cb, "toggled", G_CALLBACK(on_hide), NULL);
 
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);

@@ -2,16 +2,12 @@
 #include <gdk/gdkx.h>
 #include <X11/Xatom.h>
 
-static gboolean tb_syncing = FALSE;
-
-
 typedef struct {
     char *cls;
     GArray *wins;
 } WinGroup;
 
 static void on_task_clicked(GtkButton *btn, gpointer d) {
-    if (tb_syncing) return;
     Taskbar *tb = (Taskbar *)d;
     GArray *wins = g_object_get_data(G_OBJECT(btn), "group-wins");
     if (!wins || wins->len <= 1) {
@@ -54,9 +50,7 @@ static void add_task_btn(Taskbar *tb, const char *label, const char *tip,
                          gboolean active, Window primary, GArray *group_wins) {
     GtkWidget *btn = gtk_toggle_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
-    tb_syncing = TRUE;
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(btn), active);
-    tb_syncing = FALSE;
     gtk_widget_set_tooltip_text(btn, tip);
     gtk_style_context_add_class(gtk_widget_get_style_context(btn), "panel-btn");
 
@@ -193,9 +187,7 @@ void tb_update_active(Taskbar *tb) {
             Window w = (Window)GPOINTER_TO_SIZE(g_object_get_data(G_OBJECT(btn), "xid"));
             is_act = (w == active);
         }
-        tb_syncing = TRUE;
         gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(btn), is_act);
-        tb_syncing = FALSE;
     }
     g_list_free(ch);
 }
