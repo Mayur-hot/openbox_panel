@@ -24,8 +24,6 @@ Build packages (`pkg-config` modules: `gtk+-3.0`, `gio-unix-2.0`, `x11`):
 
 ```sh
 git clone https://github.com
-cd openbox_panel
-make
 ```
 
 This builds the `./panel` binary. Clean build output with `make clean`.
