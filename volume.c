@@ -3,6 +3,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+static gint64 vol_last_hide_us = 0;
+
+static void vol_hide_popup(GtkWidget *popup) {
+    vol_last_hide_us = g_get_monotonic_time();
+    gtk_widget_hide(popup);
+}
+
+
 typedef struct {
     GtkWidget *panel_win;
     const PanelState *state;
@@ -199,9 +207,10 @@ static gboolean on_btn_scroll(GtkWidget *w, GdkEventScroll *ev, gpointer data) {
 }
 
 static void on_btn_clicked(GtkButton *btn, gpointer data) {
+    if (g_get_monotonic_time() - vol_last_hide_us < 180000) return;
     VolumeCtrl *vc = (VolumeCtrl *)data;
     if (gtk_widget_get_visible(vc->popup)) {
-        gtk_widget_hide(vc->popup);
+        vol_hide_popup(vc->popup);
         return;
     }
 
@@ -273,7 +282,7 @@ GtkWidget *volume_new(GtkWidget *panel_win, const PanelState *state) {
     gtk_window_set_decorated(GTK_WINDOW(vc->popup), FALSE);
     gtk_window_set_skip_taskbar_hint(GTK_WINDOW(vc->popup), TRUE);
     gtk_window_set_skip_pager_hint(GTK_WINDOW(vc->popup), TRUE);
-    gtk_window_set_type_hint(GTK_WINDOW(vc->popup), GDK_WINDOW_TYPE_HINT_DIALOG);
+    gtk_window_set_type_hint(GTK_WINDOW(vc->popup), GDK_WINDOW_TYPE_HINT_POPUP_MENU);
     gtk_window_set_keep_above(GTK_WINDOW(vc->popup), TRUE);
     gtk_window_set_gravity(GTK_WINDOW(vc->popup), GDK_GRAVITY_STATIC);
     gtk_style_context_add_class(gtk_widget_get_style_context(vc->popup), "win7-popup");

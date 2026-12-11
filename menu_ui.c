@@ -3,6 +3,10 @@
 GPtrArray *menu_load_apps(void);
 void menu_populate_list(GtkWidget *app_list, GPtrArray *apps,
                         const char *query, gboolean show_all);
+void menu_cfg_load(void);
+int menu_cfg_width(void);
+int menu_cfg_height(void);
+gboolean menu_cfg_show_right(void);
 
 struct StartMenu {
     GtkWidget *panel_win;
@@ -139,6 +143,7 @@ static GtkWidget *make_dir_btn(StartMenu *sm, const char *label,
 }
 
 StartMenu *start_menu_new(GtkWidget *panel_win, const PanelState *state) {
+    menu_cfg_load();
     StartMenu *sm = g_new0(StartMenu, 1);
     sm->panel_win = panel_win;
     sm->state = state;
@@ -150,7 +155,7 @@ StartMenu *start_menu_new(GtkWidget *panel_win, const PanelState *state) {
     gtk_window_set_skip_pager_hint(GTK_WINDOW(sm->popup), TRUE);
     gtk_window_set_type_hint(GTK_WINDOW(sm->popup), GDK_WINDOW_TYPE_HINT_DIALOG);
     gtk_window_set_keep_above(GTK_WINDOW(sm->popup), TRUE);
-    gtk_window_set_default_size(GTK_WINDOW(sm->popup), 430, 440);
+    gtk_window_set_default_size(GTK_WINDOW(sm->popup), menu_cfg_width(), menu_cfg_height());
     gtk_style_context_add_class(gtk_widget_get_style_context(sm->popup), "menu");
     gtk_style_context_add_class(gtk_widget_get_style_context(sm->popup), "background");
     gtk_style_context_add_class(gtk_widget_get_style_context(sm->popup), "win7-popup");
@@ -213,8 +218,12 @@ StartMenu *start_menu_new(GtkWidget *panel_win, const PanelState *state) {
     gtk_box_pack_end(GTK_BOX(right), make_place_btn(sm, "Shut Down", "system-shutdown", g_strdup("systemctl poweroff")), FALSE, FALSE, 0);
 
     gtk_box_pack_start(GTK_BOX(columns), left, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(columns), gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(columns), right, FALSE, FALSE, 0);
+    if (menu_cfg_show_right()) {
+        gtk_box_pack_start(GTK_BOX(columns), gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(columns), right, FALSE, FALSE, 0);
+    } else {
+        gtk_widget_destroy(right);
+    }
 
     menu_populate_list(sm->app_list, sm->apps, NULL, FALSE);
     return sm;

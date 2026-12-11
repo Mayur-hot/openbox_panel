@@ -5,6 +5,7 @@ typedef struct {
     int width;
     int height;
     gboolean show_right;
+    guint save_timer;
 } MenuCfg;
 
 static MenuCfg g_mcfg = {0};
@@ -116,16 +117,30 @@ int menu_cfg_width(void) { return g_mcfg.width > 0 ? g_mcfg.width : 430; }
 int menu_cfg_height(void) { return g_mcfg.height > 0 ? g_mcfg.height : 440; }
 gboolean menu_cfg_show_right(void) { return g_mcfg.show_right; }
 
+static gboolean flush_menu_cfg_save(gpointer d) {
+    (void)d;
+    g_mcfg.save_timer = 0;
+    menu_cfg_save();
+    return G_SOURCE_REMOVE;
+}
+
+static void schedule_menu_cfg_save(void) {
+    if (g_mcfg.save_timer) {
+        g_source_remove(g_mcfg.save_timer);
+    }
+    g_mcfg.save_timer = g_timeout_add(250, flush_menu_cfg_save, NULL);
+}
+
 static void on_w(GtkSpinButton *s, gpointer d) {
     (void)d;
     g_mcfg.width = gtk_spin_button_get_value_as_int(s);
-    menu_cfg_save();
+    schedule_menu_cfg_save();
 }
 
 static void on_h(GtkSpinButton *s, gpointer d) {
     (void)d;
     g_mcfg.height = gtk_spin_button_get_value_as_int(s);
-    menu_cfg_save();
+    schedule_menu_cfg_save();
 }
 
 static void on_sr(GtkToggleButton *b, gpointer d) {

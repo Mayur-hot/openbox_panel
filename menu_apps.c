@@ -46,11 +46,11 @@ static void scan_desktop_dir(const char *dir_path, GHashTable *seen, GPtrArray *
             continue;
         }
 
-        g_hash_table_add(seen, g_strdup(fname));
         if (g_desktop_app_info_get_nodisplay(info) ||
             g_desktop_app_info_get_is_hidden(info) ||
             (!g_app_info_should_show(G_APP_INFO(info)) &&
              !g_desktop_app_info_get_show_in(info, "XFCE"))) {
+            g_hash_table_add(seen, g_strdup(fname));
             g_object_unref(info);
             continue;
         }
@@ -62,6 +62,7 @@ static void scan_desktop_dir(const char *dir_path, GHashTable *seen, GPtrArray *
             g_object_unref(info);
             continue;
         }
+        g_hash_table_add(seen, g_strdup(fname));
 
         char *raw = g_strdup_printf("%s %s %s", name, desc ? desc : "", exec ? exec : "");
         AppEntry *entry = g_new0(AppEntry, 1);

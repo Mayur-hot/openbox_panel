@@ -18,6 +18,7 @@ typedef struct {
     char *tz_id;
     int view_year;
     int view_month; /* 1..12 */
+    gint64 last_bar_min;
     guint timer_id;
 } PanelClock;
 
@@ -30,6 +31,10 @@ static void render_month(PanelClock *ck) {
 
     GTimeZone *tz = g_time_zone_new_utc();
     GDateTime *first = g_date_time_new(tz, ck->view_year, ck->view_month, 1, 12, 0, 0);
+    if (!first) {
+        g_time_zone_unref(tz);
+        return;
+    }
     char *mtitle = g_date_time_format(first, "%B %Y");
     gtk_label_set_text(GTK_LABEL(ck->month_lbl), mtitle);
     g_free(mtitle);
@@ -86,9 +91,13 @@ static gboolean clock_tick(gpointer user_data) {
     PanelClock *ck = (PanelClock *)user_data;
     GDateTime *now = clock_now(ck->offset_sec, ck->tz_id);
 
-    char *bar = g_date_time_format(now, "%H:%M\n%d-%m-%Y");
-    gtk_label_set_text(GTK_LABEL(ck->bar_lbl), bar);
-    g_free(bar);
+    gint64 cur_min = g_date_time_to_unix(now) / 60;
+    if (cur_min != ck->last_bar_min) {
+        ck->last_bar_min = cur_min;
+        char *bar = g_date_time_format(now, "%H:%M\n%d-%m-%Y");
+        gtk_label_set_text(GTK_LABEL(ck->bar_lbl), bar);
+        g_free(bar);
+    }
 
     if (gtk_widget_get_visible(ck->popup)) {
         char *t = g_date_time_format(now, "%H:%M:%S");
@@ -106,7 +115,8 @@ static void on_change_dt(GtkButton *btn, gpointer user_data) {
     (void)btn;
     PanelClock *ck = (PanelClock *)user_data;
     gtk_widget_hide(ck->popup);
-    clock_open_settings(NULL, &ck->offset_sec, &ck->tz_id);
+    clock_open_settings(GTK_WINDOW(ck->panel_win), &ck->offset_sec, &ck->tz_id);
+    ck->last_bar_min = -1;
     clock_tick(ck);
 }
 
@@ -157,6 +167,15 @@ static gboolean on_key_press(GtkWidget *w, GdkEventKey *e, gpointer d) {
     return GDK_EVENT_PROPAGATE;
 }
 
+static gboolean on_clock_focus_out(GtkWidget *w, GdkEventFocus *e, gpointer d) {
+    (void)e;
+    (void)d;
+    if (gtk_widget_get_visible(w) && !gtk_window_is_active(GTK_WINDOW(w))) {
+        gtk_widget_hide(w);
+    }
+    return GDK_EVENT_PROPAGATE;
+}
+
 static void on_clock_destroy(GtkWidget *w, gpointer d) {
     (void)w;
     PanelClock *ck = (PanelClock *)d;
@@ -172,6 +191,7 @@ static void on_clock_destroy(GtkWidget *w, gpointer d) {
 
 GtkWidget *clock_new(GtkWidget *panel_win, const PanelState *state) {
     PanelClock *ck = g_new0(PanelClock, 1);
+    ck->last_bar_min = -1;
     ck->panel_win = panel_win;
     ck->state = state;
     clock_load_cfg(&ck->offset_sec, &ck->tz_id);
@@ -193,6 +213,7 @@ GtkWidget *clock_new(GtkWidget *panel_win, const PanelState *state) {
     gtk_style_context_add_class(gtk_widget_get_style_context(ck->popup), "win7-popup");
     gtk_window_set_gravity(GTK_WINDOW(ck->popup), GDK_GRAVITY_STATIC);
     g_signal_connect(ck->popup, "key-press-event", G_CALLBACK(on_key_press), ck);
+    g_signal_connect(ck->popup, "focus-out-event", G_CALLBACK(on_clock_focus_out), ck);
 
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_set_border_width(GTK_CONTAINER(vbox), 10);

@@ -208,8 +208,9 @@ static gboolean on_tooltip_map_hook(GSignalInvocationHint *ihint,
                 GdkRectangle geom = {0};
                 gdk_monitor_get_geometry(mon, &geom);
                 int bar_top = geom.y + geom.height - st->height;
-                if (ty + th > bar_top - 2) {
-                    gtk_window_move(w, tx, bar_top - th - 8);
+                int want_y = bar_top - th - 8;
+                if (ty + th > bar_top - 2 && ty != want_y) {
+                    gtk_window_move(w, tx, want_y);
                 }
             }
         }
@@ -262,9 +263,12 @@ int main(int argc, char **argv) {
     gtk_container_add(GTK_CONTAINER(win), hbox);
 
     g_tooltip_state = &state;
-    PanelCtrl ctrl = { .win = win, .state = &state };
+    PanelCtrl *ctrl = g_new0(PanelCtrl, 1);
+    ctrl->win = win;
+    ctrl->state = &state;
+    g_object_set_data_full(G_OBJECT(win), "panel-ctrl", ctrl, g_free);
     gtk_widget_add_events(win, GDK_BUTTON_PRESS_MASK);
-    g_signal_connect(win, "button-press-event", G_CALLBACK(on_panel_button_press), &ctrl);
+    g_signal_connect(win, "button-press-event", G_CALLBACK(on_panel_button_press), ctrl);
     StartMenu *start_menu = start_menu_new(win, &state);
 
     GtkWidget *apps_btn = start_btn_new();

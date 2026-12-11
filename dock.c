@@ -36,8 +36,14 @@ void set_strut_enabled(GtkWidget *widget, const PanelState *state, gboolean enab
 
     Display *dpy = GDK_DISPLAY_XDISPLAY(gdk_window_get_display(gdk_win));
     Window xid = GDK_WINDOW_XID(gdk_win);
-    Atom strut = XInternAtom(dpy, "_NET_WM_STRUT", False);
-    Atom partial = XInternAtom(dpy, "_NET_WM_STRUT_PARTIAL", False);
+    static Atom strut = None;
+    static Atom partial = None;
+    if (strut == None) {
+        strut = XInternAtom(dpy, "_NET_WM_STRUT", False);
+    }
+    if (partial == None) {
+        partial = XInternAtom(dpy, "_NET_WM_STRUT_PARTIAL", False);
+    }
 
     if (!enabled) {
         unsigned long zero12[12] = {0};
@@ -123,11 +129,9 @@ void panel_save_bottom(gboolean bottom) {
 static void sync_panel_geometry(GtkWidget *win, PanelState *state) {
     GtkRequisition nat = {0};
     gtk_widget_get_preferred_size(win, NULL, &nat);
-    if (nat.height > state->height) {
-        state->height = nat.height;
-    }
-    gtk_widget_set_size_request(win, state->geom.width, state->height);
-    gtk_window_resize(GTK_WINDOW(win), state->geom.width, state->height);
+    int h = nat.height > state->height ? nat.height : state->height;
+    gtk_widget_set_size_request(win, state->geom.width, h);
+    gtk_window_resize(GTK_WINDOW(win), state->geom.width, h);
     gtk_window_move(GTK_WINDOW(win), state->geom.x, panel_target_y(state));
     set_strut_enabled(win, state, TRUE);
 }
