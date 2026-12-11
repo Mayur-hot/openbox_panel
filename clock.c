@@ -1,5 +1,7 @@
 #include "panel.h"
 
+static gint64 ck_last_hide_us = 0;
+
 void clock_load_cfg(gint64 *offset_sec, char **tz_out);
 GDateTime *clock_now(gint64 offset_sec, const char *tz_id);
 void clock_open_settings(GtkWindow *parent, gint64 *offset_sec, char **tz_id);
@@ -169,8 +171,6 @@ static gboolean on_key_press(GtkWidget *w, GdkEventKey *e, gpointer d) {
     }
     return GDK_EVENT_PROPAGATE;
 }
-
-static gint64 ck_last_hide_us = 0;
 
 static gboolean on_clock_focus_out(GtkWidget *w, GdkEventFocus *e, gpointer d) {
     (void)e;
